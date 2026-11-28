@@ -1,0 +1,9 @@
+[package]
+name = "greet-web"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Minimal stdlib-only web front-end for greetlib (no external crates)"
+
+[dependencies]
+greetlib = { path = "../../crates/core" }

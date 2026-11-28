@@ -1,0 +1,13 @@
+[package]
+name = "greet-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Command-line front-end for greetlib"
+
+[[bin]]
+name = "greet"
+path = "src/main.rs"
+
+[dependencies]
+greetlib = { path = "../../crates/core" }

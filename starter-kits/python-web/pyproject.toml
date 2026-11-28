@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "greetapi"
+version = "0.1.0"
+description = "A tiny greeting web API (Python + FastAPI starter)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+web = ["fastapi>=0.110", "uvicorn>=0.29"]
+dev = ["fastapi>=0.110", "uvicorn>=0.29", "pytest>=8", "httpx>=0.27", "ruff>=0.4", "mypy>=1.9", "mutmut>=3"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.mypy]
+python_version = "3.9"
+strict = true
+
+# Mutation testing: "verify the verifiers". Each mutant is a small deliberate
+# fault injected into src/; if the test suite still passes, that code is
+# effectively untested. Run: make mutate
+[tool.mutmut]
+paths_to_mutate = ["src/greetapi/"]
+runner = "python -m pytest -q"

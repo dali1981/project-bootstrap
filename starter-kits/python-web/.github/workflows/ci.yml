@@ -1,0 +1,57 @@
+# The merge gate. Runs the SAME commands a human runs locally.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC — mutation testing
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: make install
+
+      # Spec readiness gate (Phase 2): EARS criteria + no open [NEEDS CLARIFICATION].
+      # Also inside `make check`; surfaced here as a visible, separately-requireable step.
+      - name: Spec readiness gate
+        run: make lint-specs
+
+      - name: Check (syntax + core)
+        run: make check
+
+      - name: Test (full, incl. HTTP)
+        run: make test
+
+      - name: Lint (ruff + mypy)
+        run: make lint
+
+  # Mutation testing is slow, so it runs on a schedule / on demand, not per-PR.
+  # Surviving mutants are findings to triage, not a hard merge gate.
+  mutation:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: make install
+
+      - name: Mutation testing (verify the verifiers)
+        run: make mutate

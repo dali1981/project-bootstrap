@@ -1,0 +1,55 @@
+# The merge gate. Runs the SAME `make check` a human runs locally.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC — mutation testing
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('**/Cargo.lock') }}
+
+      # Spec readiness gate (Phase 2): EARS criteria + no open [NEEDS CLARIFICATION].
+      # Also inside `make check`; surfaced here as a visible, separately-requireable step.
+      - name: Spec readiness gate
+        run: make lint-specs
+
+      - name: Check (fmt + clippy + tests)
+        run: make check
+
+  # Mutation testing is slow, so it runs on a schedule / on demand, not per-PR.
+  # Surviving mutants are findings to triage, not a hard merge gate.
+  mutation:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-mutants
+        run: cargo install cargo-mutants
+
+      - name: Mutation testing (verify the verifiers)
+        run: make mutate

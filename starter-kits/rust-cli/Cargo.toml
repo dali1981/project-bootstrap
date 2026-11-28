@@ -1,0 +1,13 @@
+[package]
+name = "greet"
+version = "0.1.0"
+edition = "2021"
+description = "A tiny greeting library + CLI (Rust starter)"
+
+[lib]
+name = "greetlib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "greet"
+path = "src/main.rs"

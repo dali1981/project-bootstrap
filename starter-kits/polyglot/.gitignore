@@ -1,0 +1,22 @@
+# Rust
+/target
+**/*.rs.bk
+mutants.out/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+dist/
+build/
+
+# Evidence & local state (artifacts are attached to PRs, not committed)
+/artifacts/
+
+# Env & secrets
+.env
+.env.local

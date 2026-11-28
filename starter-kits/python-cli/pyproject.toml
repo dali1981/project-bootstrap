@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "greetlib"
+version = "0.1.0"
+description = "A tiny greeting library + CLI (Python starter)"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.4", "mypy>=1.9", "mutmut>=3"]
+
+[project.scripts]
+greet = "greetlib.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.mypy]
+python_version = "3.9"
+strict = true
+
+# Mutation testing: "verify the verifiers". Each mutant is a small deliberate
+# fault injected into src/; if the test suite still passes, that code is
+# effectively untested. Run: make mutate
+[tool.mutmut]
+paths_to_mutate = ["src/greetlib/"]
+runner = "python -m pytest -q"
